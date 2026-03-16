@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist RRHH — Padel House</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2e;
+    --navy2: #152236;
+    --blue: #1e4d8c;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --red: #ef4444;
+    --white: #f8fafc;
+    --gray: #94a3b8;
+    --light: #e2e8f0;
+    --card: #1a2d45;
+    --card2: #1e3350;
+    --border: rgba(255,255,255,0.07);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .header-left .brand {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 13px; letter-spacing: 3px; color: var(--accent2); margin-bottom: 6px;
+  }
+  .header-left h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 38px; letter-spacing: 3px; line-height: 1;
+    color: var(--white);
+  }
+  .header-left h1 span { color: var(--accent); }
+  .header-right { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .global-stat {
+    text-align: center; padding: 12px 20px;
+    background: var(--card); border-radius: 10px; border: 1px solid var(--border);
+    min-width: 90px;
+  }
+  .global-stat .val {
+    font-family: 'Bebas Neue', cursive; font-size: 28px; letter-spacing: 1px;
+  }
+  .global-stat .lbl { font-size: 10px; color: var(--gray); letter-spacing: 1px; margin-top: 2px; }
+  .val-done { color: var(--green); }
+  .val-total { color: var(--accent); }
+  .val-pct { color: var(--gold); }
+
+  /* ── PROGRESS GLOBAL ── */
+  .global-progress {
+    padding: 0 40px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prog-bar-wrap {
+    height: 6px; background: rgba(255,255,255,0.07);
+    border-radius: 100px; margin-top: 10px; overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+  .prog-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--gray);
+  }
+  .prog-label strong { color: var(--white); }
+
+  /* ── FILTERS ── */
+  .filters {
+    padding: 16px 40px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-label { font-size: 11px; color: var(--gray); letter-spacing: 1px; margin-right: 4px; }
+  .filter-btn {
+    padding: 5px 14px; border-radius: 100px; cursor: pointer;
+    font-size: 11px; font-weight: 500; transition: all 0.18s;
+    border: 1px solid rgba(255,255,255,0.1); background: transparent;
+    color: var(--gray); font-family: 'DM Sans', sans-serif; letter-spacing: 0.3px;
+  }
+  .filter-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.25); }
+  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: var(--white); }
+  .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+  .owner-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .dot-a { background: var(--accent); }
+  .dot-j { background: var(--gold); }
+  .dot-b { background: var(--gray); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { display: flex; min-height: calc(100vh - 220px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 260px; flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky; top: 0; height: calc(100vh - 220px);
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  .sidebar-item {
+    padding: 11px 24px; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    transition: background 0.15s; border-left: 3px solid transparent;
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.04); }
+  .sidebar-item.active { background: rgba(59,130,246,0.08); border-left-color: var(--accent); }
+  .si-emoji { font-size: 18px; flex-shrink: 0; }
+  .si-info { flex: 1; min-width: 0; }
+  .si-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .si-prog { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .si-bar { flex: 1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+  .si-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.4s; }
+  .si-pct { font-size: 10px; color: var(--gray); font-family: 'DM Mono', monospace; width: 28px; text-align: right; }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; padding: 32px 40px; overflow-y: auto; }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+  .pilar-section { display: none; animation: fadeIn 0.3s ease; }
+  .pilar-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .pilar-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 28px; gap: 16px; flex-wrap: wrap;
+  }
+  .ph-left { display: flex; align-items: center; gap: 16px; }
+  .ph-emoji { font-size: 40px; }
+  .ph-title { font-family: 'Bebas Neue', cursive; font-size: 32px; letter-spacing: 2px; line-height: 1; }
+  .ph-owner {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 100px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.5px; margin-top: 6px;
+  }
+  .own-a { background: rgba(59,130,246,0.15); color: var(--accent2); }
+  .own-j { background: rgba(245,158,11,0.15); color: var(--gold); }
+  .own-both { background: rgba(148,163,184,0.12); color: var(--light); }
+  .ph-stats { display: flex; gap: 10px; }
+  .ph-stat {
+    text-align: center; padding: 10px 16px;
+    background: var(--card); border-radius: 8px; border: 1px solid var(--border);
+  }
+  .ph-stat .v { font-family: 'Bebas Neue', cursive; font-size: 22px; }
+  .ph-stat .l { font-size: 9px; color: var(--gray); letter-spacing: 1px; }
+
+  /* ── TASK GROUPS ── */
+  .task-group { margin-bottom: 28px; }
+  .tg-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    margin-bottom: 2px; cursor: pointer; user-select: none;
+    transition: background 0.15s;
+  }
+  .tg-header:hover { background: rgba(255,255,255,0.06); }
+  .tg-title { font-size: 13px; font-weight: 600; color: var(--light); flex: 1; }
+  .tg-count { font-size: 11px; color: var(--gray); font-family: 'DM Mono', monospace; }
+  .tg-chevron { font-size: 11px; color: var(--gray); transition: transform 0.2s; }
+  .tg-header.collapsed .tg-chevron { transform: rotate(-90deg); }
+  .tg-items { padding: 4px 0 8px; }
+  .tg-items.hidden { display: none; }
+
+  /* ── TASK ITEM ── */
+  .task-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 16px; border-radius: 8px;
+    transition: background 0.15s; cursor: pointer;
+    margin-bottom: 2px;
+  }
+  .task-item:hover { background: rgba(255,255,255,0.04); }
+  .task-item.done .task-text { color: var(--gray); text-decoration: line-through; }
+  .task-item.done .task-check { background: var(--green); border-color: var(--green); }
+  .task-item.done .task-check::after { opacity: 1; }
+
+  .task-check {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 2px solid rgba(255,255,255,0.2);
+    flex-shrink: 0; margin-top: 2px;
+    transition: all 0.2s; position: relative;
+  }
+  .task-check::after {
+    content: '✓'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: white; opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .task-info { flex: 1; }
+  .task-text { font-size: 13px; color: var(--light); line-height: 1.5; }
+  .task-meta { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+  .task-tag {
+    padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 500;
+  }
+  .tag-doc { background: rgba(59,130,246,0.12); color: var(--accent2); }
+  .tag-proc { background: rgba(34,197,94,0.12); color: #4ade80; }
+    .tag-pol { background: rgba(168,85,247,0.12); color: #c084fc; }
+  .tag-tech { background: rgba(245,158,11,0.12); color: var(--gold); }
+  .tag-com { background: rgba(236,72,153,0.12); color: #f472b6; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--gray);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── ACTIONS ── */
+  .actions {
+    padding: 16px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+  }
+  .action-btn {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 12px; font-weight: 500; transition: all 0.2s;
+    border: 1px solid rgba(255,255,255,0.12); background: transparent;
+    color: var(--light); font-family: 'DM Sans', sans-serif;
+  }
+  .action-btn:hover { background: rgba(255,255,255,0.08); }
+  .action-btn.danger { color: #fca5a5; border-color: rgba(239,68,68,0.2); }
+  .action-btn.danger:hover { background: rgba(239,68,68,0.08); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="brand">PADEL HOUSE BY FARAH</div>
+    <h1>CHECKLIST <span>RRHH</span></h1>
+  </div>
+  <div class="header-right">
+    <div class="global-stat"><div class="val val-done" id="statDone">0</div><div class="lbl">HECHAS</div></div>
+    <div class="global-stat"><div class="val val-total" id="statTotal">0</div><div class="lbl">TOTAL</div></div>
+    <div class="global-stat"><div class="val val-pct" id="statPct">0%</div><div class="lbl">AVANCE</div></div>
+  </div>
+</header>
+
+<div class="global-progress">
+  <div class="prog-label">
+    <span>Progreso global del área de RRHH</span>
+    <strong id="progText">0 de 0 tareas completadas</strong>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="globalBar"></div></div>
+</div>
+
+<div class="filters">
+  <span class="filter-label">VER:</span>
+  <button class="filter-btn active" onclick="setFilter('all', this)">Todas</button>
+  <button class="filter-btn" onclick="setFilter('pending', this)">Pendientes</button>
+  <button class="filter-btn" onclick="setFilter('done', this)">Completadas</button>
+  <div class="sep"></div>
+  <span class="filter-label">RESPONSABLE:</span>
+  <button class="filter-btn" onclick="setOwner('all', this)">Todas</button>
+  <button class="filter-btn" onclick="setOwner('angela', this)"><span class="owner-dot dot-a"></span>Angela</button>
+  <button class="filter-btn" onclick="setOwner('jazmin', this)"><span class="owner-dot dot-j"></span>Jazmín Cárdenas</button>
+  <button class="filter-btn" onclick="setOwner('both', this)"><span class="owner-dot dot-b"></span>Ambas</button>
+</div>
+
+<div class="main">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<div class="actions">
+  <button class="action-btn danger" onclick="resetAll()">↺ Reiniciar todo</button>
+  <button class="action-btn" onclick="markAllCurrentDone()">✓ Marcar todo como hecho</button>
+</div>
+
+<script>
+const PILARES = [
+  {
+    id: 'seleccion',
+    emoji: '🔍',
+    name: 'Selección, Contratación e Inducción',
+    owner: 'angela',
+    ownerLabel: 'ANGELA',
+    ownerClass: 'own-a',
+    groups: [
+      {
+        title: 'Selección',
+        tasks: [
+          { text: 'Crear perfil de cargo: Administradora Galicia', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Administradora Pinares', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Profesor de pádel', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Coordinador Comercial y de Marketing', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Community Manager / Redes Sociales', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Contadora', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Personal de servicio (bar/meseros)', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Cajero/a', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Cocinero/a', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Auxiliar de cocina', tags: ['doc'] },
+          { text: 'Crear perfil de cargo: Personal de mantenimiento', tags: ['doc'] },
+          { text: 'Diseñar formato de evaluación de candidatos en entrevista', tags: ['doc'] },
+          { text: 'Crear pauta de preguntas base para entrevistas por cargo', tags: ['doc'] },
+          { text: 'Definir canales oficiales de publicación de vacantes (redes, portales, referidos)', tags: ['proc'] },
+          { text: 'Establecer tiempo máximo desde vacante hasta contratación', tags: ['proc'] },
+          { text: 'Definir quién aprueba la decisión final de contratación por tipo de cargo', tags: ['proc'] },
+          { text: 'Definir política de referidos internos (si aplica bonificación o beneficio)', tags: ['pol'] },
+        ]
+      },
+      {
+        title: 'Inducción y Onboarding',
+        tasks: [
+          { text: 'Crear manual de bienvenida de Padel House (historia, valores, equipo, normas)', tags: ['doc'] },
+          { text: 'Diseñar checklist de inducción por cargo: día 1, semana 1, mes 1', tags: ['doc'] },
+          { text: 'Crear formato de entrega de dotación y uniformes con firma de recibido', tags: ['doc'] },
+          { text: 'Definir agenda estándar del primer día de trabajo por tipo de cargo', tags: ['proc'] },
+          { text: 'Establecer quién acompaña la inducción operativa en cada sede', tags: ['proc'] },
+          { text: 'Definir reunión de seguimiento a los 15 y 30 días del ingreso', tags: ['proc'] },
+          { text: 'Establecer qué dotación recibe cada cargo y en qué momento', tags: ['pol'] },
+        ]
+      },
+      {
+        title: 'Políticas generales',
+        tasks: [
+          { text: 'Establecer política de periodo de prueba y criterios de evaluación', tags: ['pol'] },
+          { text: 'Establecer política de no contratación de familiares directos', tags: ['pol'] },
+          { text: 'Definir política de acceso a sistemas e instalaciones para nuevos ingresos', tags: ['pol'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'contratos',
+    emoji: '📝',
+    name: 'Contratos, Vinculación y Cumplimiento Legal',
+    owner: 'jazmin',
+    ownerLabel: 'JAZMÍN',
+    ownerClass: 'own-j',
+    groups: [
+      {
+        title: 'Contratos y documentación',
+        tasks: [
+          { text: 'Crear un Excel con el inventario completo de todos los colaboradores: tipo de contrato, estado (firmado/pendiente), fechas de vencimiento y datos del expediente', tags: ['doc'] },
+          { text: 'Verificar que todos los contratos estén firmados y actualizados', tags: ['proc'] },
+          { text: 'Crear formato de paz y salvo al momento del retiro', tags: ['doc'] },
+          { text: 'Crear formato de acta de terminación de contrato y liquidación', tags: ['doc'] },
+        ]
+      },
+      {
+        title: 'Seguridad social y afiliaciones',
+        tasks: [
+          { text: 'Verificar que todas las afiliaciones a seguridad social estén al día (salud, pensión, ARL, caja)', tags: ['proc'] },
+          { text: 'Diseñar checklist de afiliaciones para nuevos ingresos', tags: ['doc'] },
+          { text: 'Establecer proceso de actualización de datos del colaborador (cuenta, dirección, etc.)', tags: ['proc'] },
+        ]
+      },
+      {
+        title: 'Cumplimiento legal',
+        tasks: [
+          { text: 'Elaborar reglamento interno de trabajo (obligatorio para empresas +5 trabajadores)', tags: ['doc', 'pol'] },
+          { text: 'Crear política de prevención de acoso laboral (Ley 1010/2006)', tags: ['doc', 'pol'] },
+          { text: 'Diseñar política de seguridad y salud en el trabajo (SG-SST básico)', tags: ['doc', 'pol'] },
+          { text: 'Confirmar que los salarios estén por encima del mínimo legal vigente 2026', tags: ['proc'] },
+          { text: 'Establecer proceso de respuesta ante inspecciones del Ministerio de Trabajo', tags: ['proc'] },
+          { text: 'Crear carpeta organizada en Drive con subcarpetas por colaborador', tags: ['tech'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'nomina',
+    emoji: '💰',
+    name: 'Nómina y Prestaciones',
+    owner: 'jazmin',
+    ownerLabel: 'JAZMÍN',
+    ownerClass: 'own-j',
+    groups: [
+      {
+        title: 'Documentos a crear',
+        tasks: [
+          { text: 'Crear cronograma anual de pagos: nómina, primas, cesantías, vacaciones', tags: ['doc'] },
+          { text: 'Diseñar formato de solicitud y registro de novedades (incapacidades, permisos, horas extra)', tags: ['doc'] },
+        ]
+      },
+      {
+        title: 'Procesos a establecer',
+        tasks: [
+          { text: 'Definir fecha límite mensual para reporte de novedades de nómina', tags: ['proc'] },
+          { text: 'Establecer proceso de aprobación de horas extra y recargos', tags: ['proc'] },
+          { text: 'Crear proceso de solicitud y aprobación de vacaciones', tags: ['proc'] },
+        ]
+      },
+      {
+        title: 'Políticas a definir',
+        tasks: [
+          { text: 'Definir política de anticipos de salario (si aplica y condiciones)', tags: ['pol'] },
+          { text: 'Establecer política de horas extra: límites, tarifas y aprobación', tags: ['pol'] },
+          { text: 'Definir política de vacaciones: planificación, turnos y restricciones por temporada alta', tags: ['pol'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'desempeno',
+    emoji: '⭐',
+    name: 'Evaluación de Desempeño',
+    owner: 'angela',
+    ownerLabel: 'ANGELA',
+    ownerClass: 'own-a',
+    groups: [
+      {
+        title: 'Documentos a crear',
+        tasks: [
+          { text: 'Diseñar formato de evaluación de desempeño para profesores/coaches', tags: ['doc'] },
+          { text: 'Diseñar formato de evaluación para personal administrativo', tags: ['doc'] },
+          { text: 'Diseñar formato de evaluación para personal de servicio y mantenimiento', tags: ['doc'] },
+          { text: 'Crear plantilla de informe consolidado de resultados por sede', tags: ['doc'] },
+          { text: 'Diseñar formato de plan de mejora individual', tags: ['doc'] },
+        ]
+      },
+      {
+        title: 'Procesos a establecer',
+        tasks: [
+          { text: 'Definir criterios y pesos de evaluación por cargo', tags: ['proc'] },
+          { text: 'Establecer calendario semestral de evaluaciones', tags: ['proc'] },
+          { text: 'Crear proceso de comunicación de resultados al colaborador (reunión 1:1)', tags: ['proc'] },
+          { text: 'Definir cómo los resultados impactan decisiones (bonos, ascensos, formación)', tags: ['proc'] },
+        ]
+      },
+      {
+        title: 'Políticas a definir',
+        tasks: [
+          { text: 'Definir si hay bonificación o reconocimiento ligado a la evaluación', tags: ['pol'] },
+          { text: 'Establecer política de retroalimentación (el evaluado puede responder o apelar)', tags: ['pol'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'clima',
+    emoji: '🤝',
+    name: 'Clima Laboral y Bienestar',
+    owner: 'angela',
+    ownerLabel: 'ANGELA',
+    ownerClass: 'own-a',
+    groups: [
+      {
+        title: 'Documentos a crear',
+        tasks: [
+          { text: 'Crear encuesta de clima laboral semestral (anónima)', tags: ['doc'] },
+          { text: 'Crear formato de reporte de incidentes o conflictos internos', tags: ['doc'] },
+          { text: 'Crear formato de acta de descargos para proceso disciplinario formal', tags: ['doc'] },
+          { text: 'Crear formato de llamado de atención escrito con firma del colaborador', tags: ['doc'] },
+        ]
+      },
+      {
+        title: 'Procesos a establecer',
+        tasks: [
+          { text: 'Establecer canal confidencial para que el personal reporte situaciones de malestar', tags: ['proc'] },
+          { text: 'Crear proceso de manejo de conflictos entre colaboradores', tags: ['proc'] },
+          { text: 'Definir proceso disciplinario: llamado verbal → escrito → descargos → escalamiento', tags: ['proc'] },
+          { text: 'Definir ruta de escalamiento: Angela → Dir. Operativa → Socios', tags: ['proc'] },
+          { text: 'Establecer seguimiento a compromisos firmados por los colaboradores', tags: ['proc'] },
+        ]
+      },
+      {
+        title: 'Iniciativas de bienestar',
+        tasks: [
+          { text: 'Definir calendario de actividades de integración del equipo (mínimo una por semestre)', tags: ['com'] },
+          { text: 'Crear programa de reconocimiento mensual (colaborador destacado, etc.)', tags: ['com'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'beneficios',
+    emoji: '🎁',
+    name: 'Beneficios y Fechas Especiales',
+    owner: 'both',
+    ownerLabel: 'AMBAS',
+    ownerClass: 'own-both',
+    groups: [
+      {
+        title: 'Beneficios a definir',
+        tasks: [
+          { text: 'Establecer política de juego libre en canchas para el personal (frecuencia, horarios)', tags: ['pol'] },
+          { text: 'Definir si aplica descuento en academia o clases para colaboradores', tags: ['pol'] },
+          { text: 'Establecer beneficio de consumo interno en bar/cocina (si aplica)', tags: ['pol'] },
+          { text: 'Definir política de préstamos o anticipos para emergencias del colaborador', tags: ['pol'] },
+          { text: 'Crear fondo de ahorro Padel House: reglamento, aportes, condiciones de retiro y administración', tags: ['pol'] },
+        ]
+      },
+      {
+        title: 'Fechas especiales',
+        tasks: [
+          { text: 'Crear listado oficial de fechas especiales a celebrar con el equipo', tags: ['doc'] },
+          { text: 'Definir cómo se celebran los cumpleaños del equipo (detalle, mensaje, etc.)', tags: ['proc'] },
+          { text: 'Establecer protocolo para día de la madre / día del padre', tags: ['proc'] },
+          { text: 'Definir celebración de amor y amistad con el equipo', tags: ['proc'] },
+          { text: 'Planear celebración de navidad / fin de año con el personal', tags: ['proc'] },
+          { text: 'Definir presupuesto semestral para celebraciones y quién lo aprueba', tags: ['pol'] },
+        ]
+      },
+      {
+        title: 'Reconocimiento',
+        tasks: [
+          { text: 'Crear programa de colaborador destacado del mes con criterios claros', tags: ['proc'] },
+          { text: 'Definir forma de reconocimiento: mención pública, detalle, beneficio extra, etc.', tags: ['pol'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'novedades',
+    emoji: '📋',
+    name: 'Gestión de Novedades',
+    owner: 'angela',
+    ownerLabel: 'ANGELA',
+    ownerClass: 'own-a',
+    groups: [
+      {
+        title: 'Documentos a crear',
+        tasks: [
+          { text: 'Crear formato de solicitud de permiso con campos de fecha, motivo y aprobación', tags: ['doc'] },
+          { text: 'Crear formato de reporte y seguimiento de incapacidades', tags: ['doc'] },
+          { text: 'Diseñar registro mensual de novedades por colaborador', tags: ['doc'] },
+        ]
+      },
+      {
+        title: 'Procesos a establecer',
+        tasks: [
+          { text: 'Definir proceso de solicitud y aprobación de permisos por cargo', tags: ['proc'] },
+          { text: 'Establecer con cuánta anticipación se deben solicitar los permisos', tags: ['proc'] },
+          { text: 'Crear proceso de manejo de incapacidades: reporte, seguimiento y reintegro', tags: ['proc'] },
+          { text: 'Definir cómo se reportan los atrasos o ausencias no justificadas', tags: ['proc'] },
+          { text: 'Establecer quién cubre al colaborador ausente y cómo se coordina', tags: ['proc'] },
+        ]
+      },
+      {
+        title: 'Políticas a definir',
+        tasks: [
+          { text: 'Definir política de horarios por cargo (fijo, rotativo, flexible)', tags: ['pol'] },
+          { text: 'Establecer número máximo de permisos por mes/semestre', tags: ['pol'] },
+          { text: 'Definir consecuencias por ausentismo reiterado no justificado', tags: ['pol'] },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'capacitacion',
+    emoji: '🎓',
+    name: 'Capacitaciones y Reuniones de Equipo',
+    owner: 'angela',
+    ownerLabel: 'ANGELA',
+    ownerClass: 'own-a',
+    groups: [
+      {
+        title: 'Documentos a crear',
+        tasks: [
+          { text: 'Diseñar plan de capacitación semestral con temas, responsables y fechas', tags: ['doc'] },
+          { text: 'Crear formato de registro de asistencia a capacitaciones', tags: ['doc'] },
+          { text: 'Diseñar formato de acta de reunión de equipo', tags: ['doc'] },
+          { text: 'Crear formato de evaluación de efectividad de la capacitación', tags: ['doc'] },
+        ]
+      },
+      {
+        title: 'Procesos a establecer',
+        tasks: [
+          { text: 'Establecer frecuencia de reuniones con el equipo por sede', tags: ['proc'] },
+          { text: 'Definir agenda base para reuniones periódicas del equipo', tags: ['proc'] },
+          { text: 'Establecer protocolo de capacitación interna: profes senior capacitan a júniors', tags: ['proc'] },
+          { text: 'Definir proceso para que el personal solicite capacitaciones o certificaciones externas', tags: ['proc'] },
+          { text: 'Crear proceso para documentar y compartir el conocimiento aprendido', tags: ['proc'] },
+        ]
+      },
+      {
+        title: 'Políticas a definir',
+        tasks: [
+          { text: 'Definir presupuesto semestral de capacitación y quién lo aprueba', tags: ['pol'] },
+          { text: 'Establecer política de cofinanciación: qué paga la empresa y qué el colaborador', tags: ['pol'] },
+          { text: 'Definir compromiso de permanencia tras capacitaciones de alto costo', tags: ['pol'] },
+        ]
+      }
+    ]
+  },
+];
+
+// State
+let filter = 'all';
+let ownerFilter = 'all';
+let currentPilar = 0;
+let checked = {};
+
+function getKey(pilarId, groupIdx, taskIdx) {
+  return `${pilarId}-${groupIdx}-${taskIdx}`;
+}
+
+function saveState() {
+  try { localStorage.setItem('ph_rrhh_checklist', JSON.stringify(checked)); } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('ph_rrhh_checklist');
+    if (s) checked = JSON.parse(s);
+  } catch(e) {}
+}
+
+function toggleTask(key, el) {
+  checked[key] = !checked[key];
+  if (checked[key]) el.classList.add('done');
+  else el.classList.remove('done');
+  saveState();
+  updateStats();
+  updateSidebar();
+}
+
+function countTasks(pilar) {
+  let total = 0, done = 0;
+  pilar.groups.forEach((g, gi) => {
+    g.tasks.forEach((t, ti) => {
+      const key = getKey(pilar.id, gi, ti);
+      total++;
+      if (checked[key]) done++;
+    });
+  });
+  return { total, done };
+}
+
+function updateStats() {
+  let total = 0, done = 0;
+  PILARES.forEach(p => {
+    const c = countTasks(p);
+    total += c.total; done += c.done;
+  });
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statTotal').textContent = total;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('statPct').textContent = pct + '%';
+  document.getElementById('progText').textContent = `${done} de ${total} tareas completadas`;
+  document.getElementById('globalBar').style.width = pct + '%';
+}
+
+function updateSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.innerHTML = '';
+  PILARES.forEach((p, i) => {
+    const { total, done } = countTasks(p);
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const div = document.createElement('div');
+    div.className = 'sidebar-item' + (i === currentPilar ? ' active' : '');
+    div.innerHTML = `
+      <div class="si-emoji">${p.emoji}</div>
+      <div class="si-info">
+        <div class="si-name">${p.name}</div>
+        <div class="si-prog">
+          <div class="si-bar"><div class="si-fill" style="width:${pct}%"></div></div>
+          <div class="si-pct">${pct}%</div>
+        </div>
+      </div>`;
+    div.onclick = () => showPilar(i);
+    sidebar.appendChild(div);
+  });
+}
+
+function renderContent() {
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  PILARES.forEach((p, pi) => {
+    const section = document.createElement('div');
+    section.className = 'pilar-section' + (pi === currentPilar ? ' active' : '');
+    section.id = 'pilar-' + p.id;
+
+    const { total, done } = countTasks(p);
+    const pct = total ? Math.round(done / total * 100) : 0;
+
+    let html = `
+      <div class="pilar-head">
+        <div class="ph-left">
+          <div class="ph-emoji">${p.emoji}</div>
+          <div>
+            <div class="ph-title">${p.name.toUpperCase()}</div>
+            <div class="ph-owner ${p.ownerClass}">${p.ownerLabel}</div>
+          </div>
+        </div>
+        <div class="ph-stats">
+          <div class="ph-stat"><div class="v" style="color:var(--green)">${done}</div><div class="l">HECHAS</div></div>
+          <div class="ph-stat"><div class="v" style="color:var(--accent)">${total}</div><div class="l">TOTAL</div></div>
+          <div class="ph-stat"><div class="v" style="color:var(--gold)">${pct}%</div><div class="l">AVANCE</div></div>
+        </div>
+      </div>`;
+
+    let hasVisible = false;
+    p.groups.forEach((g, gi) => {
+      const visibleTasks = g.tasks.filter((t, ti) => {
+        const key = getKey(p.id, gi, ti);
+        const isDone = checked[key];
+        const ownerMatch = ownerFilter === 'all' || p.owner === ownerFilter || (ownerFilter === 'both' && p.owner === 'both');
+        const statusMatch = filter === 'all' || (filter === 'done' && isDone) || (filter === 'pending' && !isDone);
+        return ownerMatch && statusMatch;
+      });
+      if (visibleTasks.length === 0) return;
+      hasVisible = true;
+
+      html += `<div class="task-group">
+        <div class="tg-header" onclick="toggleGroup(this)">
+          <span class="tg-title">${g.title}</span>
+          <span class="tg-count">${visibleTasks.length} tarea${visibleTasks.length !== 1 ? 's' : ''}</span>
+          <span class="tg-chevron">▼</span>
+        </div>
+        <div class="tg-items">`;
+
+      visibleTasks.forEach((t) => {
+        // find original index
+        const origIdx = g.tasks.indexOf(t);
+        const key = getKey(p.id, gi, origIdx);
+        const isDone = checked[key];
+        const tags = (t.tags || []).map(tag => {
+          const labels = { doc: 'Documento', proc: 'Proceso', pol: 'Política', tech: 'Tecnología', com: 'Comunicación' };
+          return `<span class="task-tag tag-${tag}">${labels[tag] || tag}</span>`;
+        }).join('');
+        html += `
+          <div class="task-item${isDone ? ' done' : ''}" data-key="${key}" onclick="handleTaskClick(this, '${key}')">
+            <div class="task-check"></div>
+            <div class="task-info">
+              <div class="task-text">${t.text}</div>
+              ${tags ? `<div class="task-meta">${tags}</div>` : ''}
+            </div>
+          </div>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    if (!hasVisible) {
+      html += `<div class="empty-state"><div class="icon">✓</div><p>No hay tareas con el filtro seleccionado.</p></div>`;
+    }
+
+    section.innerHTML = html;
+    content.appendChild(section);
+  });
+}
+
+function handleTaskClick(el, key) {
+  toggleTask(key, el);
+  // update stats on the pilar header
+  const p = PILARES[currentPilar];
+  const { total, done } = countTasks(p);
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const stats = el.closest('.pilar-section').querySelectorAll('.ph-stat .v');
+  if (stats[0]) stats[0].textContent = done;
+  if (stats[2]) stats[2].textContent = pct + '%';
+}
+
+function showPilar(idx) {
+  document.querySelectorAll('.pilar-section').forEach(s => s.classList.remove('active'));
+  currentPilar = idx;
+  const sec = document.getElementById('pilar-' + PILARES[idx].id);
+  if (sec) sec.classList.add('active');
+  updateSidebar();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function toggleGroup(header) {
+  header.classList.toggle('collapsed');
+  const items = header.nextElementSibling;
+  items.classList.toggle('hidden');
+}
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filters .filter-btn').forEach((b, i) => {
+    if (i < 3) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  renderContent();
+  showPilar(currentPilar);
+}
+
+function setOwner(o, btn) {
+  ownerFilter = o;
+  const ownerBtns = document.querySelectorAll('.filters .filter-btn');
+  [3,4,5,6].forEach(i => { if (ownerBtns[i]) ownerBtns[i].classList.remove('active'); });
+  btn.classList.add('active');
+  renderContent();
+  showPilar(currentPilar);
+}
+
+function resetAll() {
+  if (!confirm('¿Reiniciar todas las tareas?')) return;
+  checked = {};
+  saveState();
+  renderContent();
+  showPilar(currentPilar);
+  updateStats();
+  updateSidebar();
+}
+
+function markAllCurrentDone() {
+  const p = PILARES[currentPilar];
+  p.groups.forEach((g, gi) => {
+    g.tasks.forEach((t, ti) => {
+      checked[getKey(p.id, gi, ti)] = true;
+    });
+  });
+  saveState();
+  renderContent();
+  showPilar(currentPilar);
+  updateStats();
+  updateSidebar();
+}
+
+// Init
+loadState();
+renderContent();
+updateSidebar();
+updateStats();
+showPilar(0);
+</script>
+</body>
+</html>
